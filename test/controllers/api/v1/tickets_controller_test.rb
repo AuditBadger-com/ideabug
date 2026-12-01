@@ -72,6 +72,19 @@ module Api
         end
       end
 
+      context "resolution note" do
+        should "show the note to the submitter only" do
+          mine = create(:ticket, :feature, contact: @contact, resolution_note: "Shipped in the March release.")
+
+          get api_v1_tickets_url(mine: 1), headers: @headers
+          assert_equal "Shipped in the March release.", JSON.parse(response.body).sole["resolution_note"]
+
+          get api_v1_tickets_url, headers: {ANON_HEADER => create(:contact, :anonymous).anonymous_id}
+          public_copy = JSON.parse(response.body).find { |t| t["id"] == mine.id }
+          assert_nil public_copy["resolution_note"]
+        end
+      end
+
       context "GET show" do
         should "404 a private ticket the caller did not author" do
           ticket = create(:ticket, :bug, public_on_roadmap: false)

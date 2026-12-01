@@ -200,6 +200,21 @@ class WidgetTest < ApplicationSystemTestCase
     assert_selector ".ideabug-panel.is-open", wait: 3
   end
 
+  test "shows the reply to the submitter under My submissions" do
+    identified = create(:contact, :identified)
+    create(:ticket, :bug, contact: identified, status: :declined, title: "Export button missing",
+      resolution_note: "Works as designed: export is under Reports.")
+
+    visit "/_test/widget_host?contact_id=#{identified.id}"
+    find(".ideabug-bell", wait: 5).click
+    find(".ideabug-tab", text: "Share feedback").click
+    find(".ideabug-suggest-tab", text: "My submissions").click
+
+    item = find(".ideabug-item", text: "Export button missing", wait: 5)
+    assert item.has_selector?(".ideabug-status-declined", text: "Declined")
+    assert item.has_selector?(".ideabug-item-resolution", text: "Works as designed: export is under Reports.")
+  end
+
   test "boots as identified when JWT is configured during ideabug ready" do
     identified = create(:contact, :identified)
     create(:announcement_read, announcement: @announcement, contact: identified)

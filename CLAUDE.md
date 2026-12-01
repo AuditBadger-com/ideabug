@@ -17,12 +17,14 @@ Self-hosted feedback platform with an embeddable widget for announcements, bug r
 - `Contact` — end-user keyed by `anonymous_id` or `external_id` (JWT `id`); has `info_payload`, `segments_payload`, `announcements_opted_out`, and `last_seen_at`
 - `Segment` / `SegmentValue` — targeting taxonomy; HABTM with Contact and Announcement
 - `Announcement` — `has_rich_text :content`, HABTM `segment_values`; `AnnouncementRead` join tracks per-contact read state
-- `Ticket` — enums `status` (new/in_progress/completed) + `classification` (unclassified/bug/feature_request/task); optional contact, source/context, roadmap visibility, schedule/shipped dates, vote counter
+- `Ticket` — enums `status` (new/in_progress/completed/declined; `RESOLVED_STATUSES` = completed + declined) + `classification` (unclassified/bug/feature_request/task); optional contact, source/context, roadmap visibility, schedule/shipped dates, vote counter, `resolution_note` (reply only the submitter sees). Change status with a note through `Ticket#resolve!`
+- `TicketSearch` (`app/queries/`) — the one filter for the admin ticket list and the admin MCP `list_tickets` (status or `open`, source, classification, account segment, text, created_after); unknown values are ignored
 - `TicketVote` — unique contact/ticket vote; `ContactMergeService` transactionally transfers reads, votes, and submitted tickets to an identified contact, collapses duplicates, and removes the anonymous contact
 - `RoadmapPresenter` — shared Now / Next / Shipped / Ideas buckets for API, public roadmap, and admin timeline; shipped takes priority over scheduled, then in-progress, then new ideas
 
 ## Routes
 - Admin (cookie auth): `/dashboard`, `announcements`, `segments`, `segment_values` (create/destroy), `tickets` (including timeline and transition), `contacts` (index/show/destroy), `session`, `passwords/:token`
+- Admin MCP (`ADMIN_MCP_TOKEN` bearer, at least 32 characters, else every request is 401): `/mcp`, stateless Streamable HTTP, tools `list_tickets`, `get_ticket`, `resolve_ticket` in `app/services/admin_mcp_tools.rb`
 - Public: `/` (marketing page or redirect), `/script.js` (embed loader, CSRF-exempt, layout false), `/roadmap`, `/features/:id`, `/changelog`, `/changelog/:id`, `/up`. Changelog requires public announcements enabled.
 - API: `POST /api/v1/identity` mints/resolves/merges contacts; remaining endpoints require anonymous ID or JWT: `GET /api/v1/state`, announcements index/show/read/read_all/opt_out/opt_in, tickets index/create/show/vote/unvote, `GET /api/v1/roadmap`
 - Test-only: `GET /_test/widget_host` embeds the widget for browser tests
@@ -32,7 +34,7 @@ Self-hosted feedback platform with an embeddable widget for announcements, bug r
 - API controllers inherit `Api::V1::BaseController`, skipping session auth/CSRF and including `WidgetAuthenticatable`. Identity comes from `X-Ideabug-Anon-Id` and/or `Authorization: Bearer ...`; verified JWT `info`/`segments` sync to `Current.contact`.
 - Browser identity is stored under `localStorage["ideabug:state"]`. When both identities are present, the anonymous contact is merged; an empty `X-Ideabug-Anonymous-Id` response header clears its browser ID.
 - `JwtCredentialService` verifies RS256 using `JwtConfig.public_key`: `JWT_PUBLIC_KEY_BASE64`, then `JWT_PUBLIC_KEY`, then `config/jwt/` + `JWT_PUBLIC_KEY_FILE` (default `public.pem`). Only the host app signs; private-key settings are used by `test/support/jwt_test_issuer.rb` only.
-- `ANNOUNCEMENTS_PUBLICLY_ACCESSIBLE` is stored without boolean coercion; leave unset to disable (the string `"false"` is truthy). `CORS_ALLOWED_ORIGINS` configures API origins; Rack::Attack uses per-process memory counters. hCaptcha is not implemented.
+- `ANNOUNCEMENTS_PUBLICLY_ACCESSIBLE` is stored without boolean coercion; leave unset to disable (the string `"false"` is truthy). `CORS_ALLOWED_ORIGINS` configures API origins; Rack::Attack uses per-process memory counters. Ticket creation is counted per IP, except agent tickets (verified JWT with `src: "agent"`), which the host app files from its own servers and which are counted per submitter (`id` claim). hCaptcha is not implemented.
 
 ## Conventions
 - Models follow ordered comment skeleton: `## SCOPES / CONCERNS / CONSTANTS / ATTRIBUTES & RELATED / ASSOCIATIONS / VALIDATIONS / CALLBACKS / OTHER`. Preserve when editing.

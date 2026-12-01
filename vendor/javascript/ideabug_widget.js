@@ -900,6 +900,9 @@
             : "") +
           "</div>" +
           (t.description ? '<div class="ideabug-item-preview">' + escapeHtml(t.description.slice(0, 140)) + (t.description.length > 140 ? "…" : "") + "</div>" : "") +
+          (t.resolution_note
+            ? '<div class="ideabug-item-resolution"><strong>Our reply:</strong> ' + escapeHtml(t.resolution_note) + "</div>"
+            : "") +
           "</div>";
       });
       body.innerHTML = html;

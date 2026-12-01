@@ -40,6 +40,11 @@
             <%= form.label :status, class: "label pb-1.5 pt-0" %>
             <%= form.select :status, enum_keys_to_option_values(Ticket.statuses), {}, class: "select select-bordered w-full" %>
           </div>
+          <div class="form-control w-full">
+            <%= form.label :resolution_note, "Reply to the submitter", class: "label pb-1.5 pt-0" %>
+            <%= form.text_area :resolution_note, rows: 3, maxlength: Ticket::RESOLUTION_NOTE_LENGTH, class: "textarea textarea-bordered w-full text-sm" %>
+            <span class="mt-1 block text-xs leading-5 text-base-content/60">Only the person who filed the ticket sees it, under My submissions in the widget.</span>
+          </div>
         <% end %>
       </section>
 

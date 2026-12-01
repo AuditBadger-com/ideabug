@@ -293,6 +293,18 @@
 
 .ideabug-item-title { color: var(--ib-fg); font-size: 13px; font-weight: 650; line-height: 1.35; }
 .ideabug-item-meta { margin-top: 3px; color: var(--ib-muted); font-size: 11px; }
+.ideabug-item-resolution {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--ib-accent);
+  border-radius: 4px;
+  background: var(--ib-hover);
+  color: var(--ib-fg);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
 .ideabug-item-preview {
   display: -webkit-box;
   margin-top: 5px;
@@ -481,6 +493,7 @@
 .ideabug-status-new { color: var(--ib-fg); background: var(--ib-hover); }
 .ideabug-status-in_progress { color: var(--ib-accent); background: var(--ib-unread); }
 .ideabug-status-completed { color: var(--ib-success); background: color-mix(in srgb, var(--ib-success) 12%, transparent); }
+.ideabug-status-declined { color: var(--ib-muted); background: var(--ib-hover); }
 
 .ideabug-roadmap-card {
   display: flex;

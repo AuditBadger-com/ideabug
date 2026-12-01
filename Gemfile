@@ -51,6 +51,7 @@ gem "bootsnap", require: false
 gem "image_processing", "~> 1.2"
 
 gem "blueprinter"
+gem "mcp", "~> 1.8" # Model Context Protocol server for the admin MCP endpoint
 gem "jwt"
 gem "dotenv-rails"
 gem "rack-attack"
