@@ -39,6 +39,15 @@
         <% end %>
       </select>
     </div>
+    <div class="form-control w-full sm:w-32">
+      <label class="label" for="source"><span class="label-text">Source</span></label>
+      <select id="source" name="source" class="select select-bordered select-sm py-0">
+        <option value="">All sources</option>
+        <% Ticket::SOURCES.each do |source| %>
+          <option value="<%= source %>" <%= "selected" if params[:source] == source %>><%= source.titleize %></option>
+        <% end %>
+      </select>
+    </div>
     <div class="form-control w-full sm:w-36">
       <label class="label" for="sort"><span class="label-text">Order</span></label>
       <select id="sort" name="sort" class="select select-bordered select-sm py-0">
@@ -47,7 +56,7 @@
       </select>
     </div>
     <button type="submit" class="btn btn-sm btn-neutral">Apply</button>
-    <% if params.values_at(:q, :classification, :status, :sort).any?(&:present?) %>
+    <% if params.values_at(:q, :classification, :status, :source, :sort).any?(&:present?) %>
       <%= link_to "Clear", tickets_path, class: "btn btn-sm btn-ghost" %>
     <% end %>
   <% end %>

@@ -7,6 +7,7 @@
 #  context           :jsonb
 #  description       :text
 #  public_on_roadmap :boolean          default(FALSE), not null
+#  resolution_note   :text
 #  scheduled_for     :datetime
 #  shipped_at        :datetime
 #  source            :string           default("admin"), not null
@@ -42,8 +43,11 @@ class Ticket < ApplicationRecord
   scope :features, -> { where(classification: :feature_request) }
   ## CONCERNS
   ## CONSTANTS
+  RESOLVED_STATUSES = %w[completed declined].freeze
+  RESOLUTION_NOTE_LENGTH = 1_000
   ## ATTRIBUTES & RELATED
-  enum :status, {new: 0, in_progress: 10, completed: 100}, suffix: true, validate: true, default: :new
+  enum :status, {new: 0, in_progress: 10, completed: 100, declined: 110}, suffix: true, validate: true,
+    default: :new
   enum :classification, {unclassified: 0, bug: 1, feature_request: 10, task: 100}, validate: true,
     default: :unclassified
 
@@ -54,12 +58,27 @@ class Ticket < ApplicationRecord
   ## VALIDATIONS
   validates :title, presence: true
   validates :source, inclusion: {in: SOURCES}
+  validates :resolution_note, length: {maximum: RESOLUTION_NOTE_LENGTH}
 
   ## CALLBACKS
   ## OTHER
 
   def to_s
     title
+  end
+
+  def resolved?
+    RESOLVED_STATUSES.include?(status)
+  end
+
+  # Moves the ticket to a status the way the admin transitions do: a
+  # completed ticket is shipped now, any other status is not shipped, and a
+  # declined ticket leaves the roadmap schedule.
+  def resolve!(status:, resolution_note:)
+    attributes = {status: status, resolution_note: resolution_note.presence}
+    attributes[:shipped_at] = (status.to_s == "completed") ? (shipped_at || Time.current) : nil
+    attributes[:scheduled_for] = nil if status.to_s == "declined"
+    update!(attributes)
   end
 
   private

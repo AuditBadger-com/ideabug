@@ -1,5 +1,5 @@
 <% content_for :title, "Overview" %>
-<% open_feedback = @stats[:tickets_by_status].sum { |(_classification, status), count| status.to_s == "completed" ? 0 : count } %>
+<% open_feedback = @stats[:tickets_by_status].sum { |(_classification, status), count| Ticket::RESOLVED_STATUSES.include?(status.to_s) ? 0 : count } %>
 
 <div class="app-page space-y-6">
   <%= section_header \

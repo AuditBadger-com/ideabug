@@ -85,21 +85,7 @@ class TicketsController < ApplicationController
   private
 
   def filtered_scope
-    scope = Ticket.includes(:contact)
-    if (cls = params[:classification].presence) && Ticket.classifications.key?(cls)
-      scope = scope.where(classification: cls)
-    end
-    if (st = params[:status].presence) && Ticket.statuses.key?(st)
-      scope = scope.where(status: st)
-    end
-    if (q = params[:q].to_s.strip).present?
-      like = "%#{q}%"
-      scope = scope.where("title ILIKE ? OR description ILIKE ?", like, like)
-    end
-    case params[:sort]
-    when "votes" then scope.order(votes_count: :desc, created_at: :desc)
-    else scope.order(created_at: :desc)
-    end
+    TicketSearch.new(**params.permit(:classification, :status, :source, :q, :sort).to_h.symbolize_keys).scope
   end
 
   def set_ticket
@@ -108,6 +94,6 @@ class TicketsController < ApplicationController
 
   def ticket_params
     params.require(:ticket).permit(:title, :description, :status, :classification,
-      :public_on_roadmap, :scheduled_for, :shipped_at)
+      :public_on_roadmap, :scheduled_for, :shipped_at, :resolution_note)
   end
 end

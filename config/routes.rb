@@ -51,6 +51,9 @@ Rails.application.routes.draw do
 
   get "script.js", to: "welcome#script"
 
+  # Admin MCP endpoint for querying and resolving tickets (ADMIN_MCP_TOKEN).
+  match "mcp", to: "admin_mcp#handle", via: %i[get post delete]
+
   if Rails.env.test?
     get "_test/widget_host", to: "test_widget_hosts#show"
   end

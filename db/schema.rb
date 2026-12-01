@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_18_130300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_134436) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,6 +148,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_18_130300) do
     t.integer "votes_count", default: 0, null: false
     t.string "source", default: "admin", null: false
     t.jsonb "context", default: {}
+    t.text "resolution_note"
     t.index ["classification", "status"], name: "index_tickets_on_classification_and_status"
     t.index ["contact_id"], name: "index_tickets_on_contact_id"
     t.index ["public_on_roadmap", "classification"], name: "index_tickets_on_public_on_roadmap_and_classification"
